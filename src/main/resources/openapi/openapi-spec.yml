@@ -64,9 +64,13 @@ paths:
             type: string
             format: uuid
           example: "30b83084-d2fe-4a70-bbd1-fae1dfdb4b95"
+        - $ref: "#/components/parameters/CorrelationId"
       responses:
         '200':
           description: Defendants found
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
           content:
             application/json:
               schema:
@@ -122,9 +126,34 @@ components:
         An app-only Microsoft Entra v2 access token from the client credentials
         flow, carrying the app.read role.
 
+  parameters:
+    CorrelationId:
+      in: header
+      name: X-Correlation-Id
+      required: false
+      description: >-
+        Optional ID used to follow this request through the gateway, this API
+        and its backends. If omitted, one is generated. The same value is
+        returned in the X-Correlation-Id response header.
+      schema:
+        type: string
+      example: "3f2c1a8e-5b7d-4e2a-9c1f-0d6b8a4e7f21"
+
+  headers:
+    CorrelationId:
+      description: >-
+        The request's correlation ID, as sent by the caller or generated if
+        none was sent.
+      schema:
+        type: string
+      example: "3f2c1a8e-5b7d-4e2a-9c1f-0d6b8a4e7f21"
+
   responses:
     BadRequest:
       description: Bad input parameter
+      headers:
+        X-Correlation-Id:
+          $ref: "#/components/headers/CorrelationId"
       content:
         application/json:
           schema:
@@ -138,6 +167,9 @@ components:
             traceId: "b2f1c3d4e5f60718"
     Unauthorized:
       description: Authentication is missing or the access token is invalid
+      headers:
+        X-Correlation-Id:
+          $ref: "#/components/headers/CorrelationId"
       content:
         application/json:
           schema:
@@ -149,6 +181,9 @@ components:
             traceId: "c3a2b4d5e6f70819"
     Forbidden:
       description: The access token does not carry the required app.read role
+      headers:
+        X-Correlation-Id:
+          $ref: "#/components/headers/CorrelationId"
       content:
         application/json:
           schema:
@@ -160,6 +195,9 @@ components:
             traceId: "d4b3c5e6f708192a"
     NotFound:
       description: The requested resource was not found
+      headers:
+        X-Correlation-Id:
+          $ref: "#/components/headers/CorrelationId"
       content:
         application/json:
           schema:
@@ -173,6 +211,9 @@ components:
             traceId: "e5c4d6f708192a3b"
     InternalServerError:
       description: An unexpected error occurred
+      headers:
+        X-Correlation-Id:
+          $ref: "#/components/headers/CorrelationId"
       content:
         application/json:
           schema:
