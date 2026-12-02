@@ -6,7 +6,9 @@ import tools.jackson.databind.ObjectMapper;
 import uk.gov.hmcts.cp.openapi.api.DefendantsApi;
 import uk.gov.hmcts.cp.openapi.model.DefendantDetails;
 import uk.gov.hmcts.cp.openapi.model.ErrorResponse;
+import org.springframework.web.bind.annotation.RequestHeader;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -28,6 +30,16 @@ class OpenApiObjectsTest {
     void generated_defendants_api_should_have_expected_methods() {
         assertThat(DefendantsApi.class).hasDeclaredMethods("getDefendantsByCase");
     }
+
+    @Test
+    void correlation_id_should_be_an_optional_string_request_header() throws Exception {
+        final Method method = DefendantsApi.class.getDeclaredMethod("getDefendantsByCase", String.class, UUID.class, UUID.class, String.class);
+        final RequestHeader header = method.getParameters()[3].getAnnotation(RequestHeader.class);
+
+        assertThat(header.value()).isEqualTo("X-Correlation-Id");
+        assertThat(header.required()).isFalse();
+    }
+
     @Test
     void generated_error_response_timestamp_should_be_instant() throws Exception {
         Field timestampField = ErrorResponse.class.getDeclaredField("timestamp");
